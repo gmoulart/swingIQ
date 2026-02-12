@@ -1,1 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwingIQ</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 15px auto;
+    max-width: 400px;
+}
+input {
+    width: 80%;
+    padding: 10px;
+    margin: 5px;
+    border-radius: 8px;
+    border: none;
+}
+button {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background: #22c55e;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.result {
+    margin-top: 20px;
+    font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<h1>🏌️ SwingIQ</h1>
+<p>Analyse ton parcours et reçois ton entraînement personnalisé</p>
+
+<div class="card">
+    <h2>📊 Statistiques</h2>
+    <input type="number" id="fir" placeholder="FIR %">
+    <input type="number" id="gir" placeholder="GIR %">
+    <input type="number" id="putts" placeholder="Nombre de putts">
+    <input type="number" id="threeputts" placeholder="3-putts">
+    <button onclick="analyze()">Analyser</button>
+</div>
+
+<div class="card result" id="result"></div>
+
+<script>
+function analyze() {
+    let fir = parseInt(document.getElementById("fir").value) || 0;
+    let gir = parseInt(document.getElementById("gir").value) || 0;
+    let putts = parseInt(document.getElementById("putts").value) || 0;
+    let threeputts = parseInt(document.getElementById("threeputts").value) || 0;
+
+    let advice = "";
+
+    if (fir < 40) {
+        advice += "🚀 Driving faible : Travail dispersion et face de club.<br>";
+    }
+    if (gir < 35) {
+        advice += "🎯 Approches faibles : Exercice précision 120-160m.<br>";
+    }
+    if (threeputts > 2) {
+        advice += "🧠 Putting distance : Drill échelle 6-9-12m.<br>";
+    }
+    if (putts > 36) {
+        advice += "⛳ Putting général : Travail lecture + routine.<br>";
+    }
+
+    if (advice === "") {
+        advice = "🔥 Excellent parcours ! Continue ton plan actuel.";
+    }
+
+    document.getElementById("result").innerHTML = advice;
+}
+</script>
+
+</body>
+</html>
 
