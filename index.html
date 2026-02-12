@@ -1,116 +1,156 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SwingIQ</title>
-  <style>
-    body {
-      font-family: Arial;
-      background: #0f172a;
-      color: white;
-      padding: 20px;
-    }
-    h1 { text-align: center; }
-    .card {
-      background: #1e293b;
-      padding: 15px;
-      border-radius: 10px;
-      margin-bottom: 15px;
-    }
-    input {
-      width: 100%;
-      padding: 8px;
-      margin-top: 5px;
-      margin-bottom: 10px;
-      border-radius: 5px;
-      border: none;
-    }
-    button {
-      width: 100%;
-      padding: 10px;
-      background: #22c55e;
-      border: none;
-      border-radius: 8px;
-      color: black;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .result {
-      font-size: 18px;
-      margin-top: 10px;
-    }
-    .priority {
-      font-size: 22px;
-      font-weight: bold;
-      color: #f97316;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SwingIQ - Round Mode</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+  padding: 15px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.card {
+  background: #1e293b;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  border: none;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #22c55e;
+  border: none;
+  border-radius: 8px;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.priority {
+  font-size: 22px;
+  font-weight: bold;
+  color: #f97316;
+}
+</style>
 </head>
+
 <body>
 
 <h1>🏌️ SwingIQ</h1>
 
 <div class="card">
-  <label>FIR (%)</label>
-  <input type="number" id="fir">
+  <h2>Trou <span id="holeNumber">1</span></h2>
 
-  <label>GIR (%)</label>
-  <input type="number" id="gir">
+  <label>Score</label>
+  <input type="number" id="score">
+
+  <label>Fairway touché ?</label>
+  <select id="fir">
+    <option value="0">Non</option>
+    <option value="1">Oui</option>
+  </select>
+
+  <label>Green en régulation ?</label>
+  <select id="gir">
+    <option value="0">Non</option>
+    <option value="1">Oui</option>
+  </select>
 
   <label>Putts</label>
   <input type="number" id="putts">
 
-  <label>3-putts</label>
-  <input type="number" id="threeputts">
+  <label>Pénalité</label>
+  <select id="penalty">
+    <option value="0">Non</option>
+    <option value="1">Oui</option>
+  </select>
 
-  <label>Up & Down (%)</label>
-  <input type="number" id="updown">
-
-  <label>Pénalités</label>
-  <input type="number" id="penalties">
-
-  <button onclick="analyze()">Analyser</button>
+  <button onclick="nextHole()">Valider Trou</button>
 </div>
 
-<div class="card result" id="output"></div>
+<div class="card" id="results" style="display:none;"></div>
 
 <script>
-function analyze() {
 
-  let fir = parseFloat(document.getElementById("fir").value) || 0;
-  let gir = parseFloat(document.getElementById("gir").value) || 0;
-  let putts = parseFloat(document.getElementById("putts").value) || 0;
-  let threeputts = parseFloat(document.getElementById("threeputts").value) || 0;
-  let updown = parseFloat(document.getElementById("updown").value) || 0;
-  let penalties = parseFloat(document.getElementById("penalties").value) || 0;
+let currentHole = 1;
 
-  let driver = fir < 55 ? (55 - fir) / 10 * 1 : 0;
-  let approaches = gir < 45 ? (45 - gir) / 10 * 2 : 0;
-  let putting = putts > 32 ? (putts - 32) : 0;
-  let three = threeputts > 1 ? (threeputts - 1) : 0;
-  let shortgame = updown < 45 ? (45 - updown) / 10 * 1.5 : 0;
-  let pen = penalties > 1 ? (penalties - 1) : 0;
+let data = {
+  score: 0,
+  fir: 0,
+  gir: 0,
+  putts: 0,
+  penalties: 0
+};
 
-  driver += pen;
-  putting += three;
+function nextHole() {
+
+  data.score += parseInt(document.getElementById("score").value) || 0;
+  data.fir += parseInt(document.getElementById("fir").value);
+  data.gir += parseInt(document.getElementById("gir").value);
+  data.putts += parseInt(document.getElementById("putts").value) || 0;
+  data.penalties += parseInt(document.getElementById("penalty").value);
+
+  if (currentHole < 18) {
+    currentHole++;
+    document.getElementById("holeNumber").innerText = currentHole;
+    document.getElementById("score").value = "";
+    document.getElementById("putts").value = "";
+  } else {
+    analyzeRound();
+  }
+}
+
+function analyzeRound() {
+
+  let firPercent = (data.fir / 14) * 100; // 14 par 4/5 approx
+  let girPercent = (data.gir / 18) * 100;
+
+  let driver = firPercent < 55 ? (55 - firPercent) / 10 * 1 : 0;
+  let approaches = girPercent < 45 ? (45 - girPercent) / 10 * 2 : 0;
+  let putting = data.putts > 32 ? (data.putts - 32) : 0;
+  let penalties = data.penalties > 1 ? (data.penalties - 1) : 0;
+
+  driver += penalties;
 
   let sectors = {
     "Driver": driver,
     "Approches": approaches,
-    "Petit jeu": shortgame,
     "Putting": putting
   };
 
   let priority = Object.keys(sectors).reduce((a, b) => sectors[a] > sectors[b] ? a : b);
 
-  document.getElementById("output").innerHTML =
-    "Driver: " + driver.toFixed(1) + " coups<br>" +
-    "Approches: " + approaches.toFixed(1) + " coups<br>" +
-    "Petit jeu: " + shortgame.toFixed(1) + " coups<br>" +
-    "Putting: " + putting.toFixed(1) + " coups<br><br>" +
-    "<span class='priority'>🎯 Priorité #1 : " + priority + "</span>";
+  document.querySelector(".card").style.display = "none";
+  document.getElementById("results").style.display = "block";
+
+  document.getElementById("results").innerHTML =
+    "<h2>Résultats du Round</h2>" +
+    "Score total : " + data.score + "<br><br>" +
+    "FIR : " + firPercent.toFixed(0) + "%<br>" +
+    "GIR : " + girPercent.toFixed(0) + "%<br>" +
+    "Putts : " + data.putts + "<br>" +
+    "Pénalités : " + data.penalties + "<br><br>" +
+    "<div class='priority'>🎯 Priorité : " + priority + "</div>";
 }
+
 </script>
 
 </body>
